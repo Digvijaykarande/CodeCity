@@ -3,7 +3,7 @@ import { DISTRICTS } from "../constants/districts.js";
 import { LANGUAGE } from "../../features/city/themes/index.js";
 
 const HEIGHT = { loc: ["Lines of code", "Taller means a longer file"], functions: ["Functions", "Taller means more functions"], classes: ["Classes", "Taller means more classes"], dependencies: ["Imports", "Taller means it uses more files"], complexity: ["Complexity", "Taller means more branches and loops"] };
-const COLOUR = { district: ["District", "Which part of the app"], language: ["Language", "File type"], complexity: ["Complexity", "Spot difficult code"], activity: ["Activity", "Recent changes (click Show activity)"] };
+const COLOUR = { district: ["District", "Which part of the app"], language: ["Language", "File type"], complexity: ["Complexity", "Spot difficult code"], activity: ["Activity", "Recent changes (click Show activity)"], compare: ["Compare", "Two commits (use the Time tab)"] };
 
 export default function ViewPanel({ settings, set }) {
   return (
@@ -30,6 +30,7 @@ export function Legend({ mode }) {
     language: Object.entries(LANGUAGE),
     complexity: [["Simple", "#7f93ab"], ["Medium", "#f08c2e"], ["High", "#e0453a"]],
     activity: [["Last 5 commits", "#ffe45c"], ["Earlier", "#f08c2e"], ["Quiet", "#46536a"]],
+    compare: [["Added", "#3ddc84"], ["Changed", "#ffd23f"], ["Removed", "#ff4d4d"], ["Same", "#46536a"]],
   }[mode];
   return (
     <div className="flex flex-wrap justify-center gap-3 rounded-full bg-slate-950/75 px-4 py-1.5 text-xs">

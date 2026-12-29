@@ -12,7 +12,7 @@ export default function CityScene({ city, themeName, quality, showAll, selected,
   const theme = THEMES[themeName];
   const s = city.scale;
   return (
-    <Canvas shadows="soft" dpr={quality ? [1, 1.75] : 1} camera={{ position: [30, 24, 30], fov: 45 }} onPointerMissed={() => onSelect(null)}>
+    <Canvas gl={{ preserveDrawingBuffer: true }} shadows="soft" dpr={quality ? [1, 1.75] : 1} camera={{ position: [30, 24, 30], fov: 45 }} onPointerMissed={() => onSelect(null)}>
       <Scenery theme={theme} />
       <group scale={s}>
         {city.districts.map((d) => (

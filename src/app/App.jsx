@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import CityScene from "../features/city/components/CityScene.jsx";
 import FilePanel from "../features/explorer/FilePanel.jsx";
 import SearchBox from "../features/search/SearchBox.jsx";
+import TimePanel from "../features/history/TimePanel.jsx";
+import InsightsPanel from "../features/insights/InsightsPanel.jsx";
 import RepoForm from "../features/github/RepoForm.jsx";
 import Dashboard from "../features/dashboard/Dashboard.jsx";
 import ViewPanel, { Legend } from "../shared/components/ViewPanel.jsx";
@@ -21,6 +23,10 @@ export default function App() {
   const [welcome, setWelcome] = useState(true);
   const set = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
 
+  const [source, setSource] = useState(null);
+  const repoKey = source ? `${source.repo.owner}/${source.repo.repo}` : "sample";
+  const show = (next, mode) => { setSelectedPath(null); setFocus(null); setActivity(null); setFiles(next); setWelcome(false); set("colorMode", mode); };
+
   const layout = useMemo(() => buildCity(files), [files]);
   const buildings = useMemo(() => decorate(layout.buildings, settings.metric, settings.colorMode, activity), [layout, settings.metric, settings.colorMode, activity]);
   const city = useMemo(() => ({ ...layout, buildings }), [layout, buildings]);
@@ -32,7 +38,7 @@ export default function App() {
       <header className="z-30 flex flex-wrap items-center gap-4 border-b border-white/10 px-4 py-2">
         <h1 className="bg-linear-to-r from-sky-300 to-indigo-400 bg-clip-text text-2xl font-bold text-transparent">CodeCity</h1>
         <RepoForm
-          onLoad={(next) => { setSelectedPath(null); setFocus(null); setActivity(null); setFiles(next); setWelcome(false); }}
+          onLoad={(next, repo, token) => { show(next, "district"); setSource({ repo, token }); }}
           onActivity={(next) => { setActivity(next); set("colorMode", "activity"); }}
         />
         <SearchBox buildings={buildings} onPick={flyTo} />
@@ -40,11 +46,14 @@ export default function App() {
       <div className="flex min-h-0 flex-1">
         <nav className="w-64 shrink-0 overflow-auto border-r border-white/10 p-3 text-sm max-md:w-48">
           <div className="mb-4 grid grid-cols-2 gap-1">
-            {["View", "Health"].map((name) => (
+            {["View", "Health", "Time", "Insights"].map((name) => (
               <Button key={name} variant={tab === name ? "primary" : "ghost"} onClick={() => setTab(name)}>{name}</Button>
             ))}
           </div>
-          {tab === "View" ? <ViewPanel settings={settings} set={set} /> : <Dashboard buildings={buildings} onPick={flyTo} />}
+          {tab === "View" && <ViewPanel settings={settings} set={set} />}
+          {tab === "Health" && <Dashboard buildings={buildings} onPick={flyTo} />}
+          <div hidden={tab !== "Time"}><TimePanel key={repoKey} source={source} onShow={show} /></div>
+          <div hidden={tab !== "Insights"}><InsightsPanel key={repoKey} buildings={buildings} onPick={flyTo} /></div>
         </nav>
         <section className="relative min-w-0 flex-1">
           <CityScene city={city} themeName={settings.theme} quality={settings.quality} showAll={settings.showAll} focus={focus} selected={selected}

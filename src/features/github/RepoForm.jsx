@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../shared/components/ui.jsx";
 import { loadRepo, loadActivity } from "./index.js";
 
 const field = "rounded-lg border border-white/15 bg-slate-900 px-3 py-1.5 focus:border-sky-400 outline-none";
 
 export default function RepoForm({ onLoad, onActivity }) {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(() => new URLSearchParams(location.hash.slice(1)).get("repo") ?? "");
   const [token, setToken] = useState(""); // kept in memory only, never saved
   const [repo, setRepo] = useState(null);
   const [status, setStatus] = useState("Showing sample data.");
@@ -23,15 +23,22 @@ export default function RepoForm({ onLoad, onActivity }) {
     }
   }
 
-  function submit(e) {
-    e.preventDefault();
+  const load = () =>
     run("Loading repository...", async () => {
       const result = await loadRepo(url, token.trim());
-      onLoad(result.files);
+      onLoad(result.files, result, token.trim());
+      history.replaceState(null, "", `#repo=${result.owner}/${result.repo}`);
       setRepo(result);
       return result.note;
     });
-  }
+  const submit = (e) => { e.preventDefault(); load(); };
+
+  // Open a shared link such as #repo=owner/name
+  const started = useRef(false);
+  useEffect(() => {
+    if (url && !started.current) load();
+    started.current = true;
+  }, []);
 
   const activity = () =>
     run("Reading recent commits...", async () => {

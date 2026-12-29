@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
 import { BoxGeometry } from "three";
 import { textures } from "../textures.js";
 
@@ -30,8 +31,17 @@ export default function Building({ data, glow, selected, onSelect, onHover }) {
   const t = textures();
   const hover = (value) => { setHovered(value); onHover(value ? data : null); };
 
+  // Buildings rise or sink when their height changes
+  const group = useRef();
+  const last = useRef(0);
+  useFrame((_, delta) => {
+    const scale = group.current.scale;
+    if (last.current !== height) { scale.y = Math.max(0.01, last.current / height); last.current = height; }
+    scale.y += (1 - scale.y) * Math.min(1, delta * 3);
+  });
+
   return (
-    <group position={[data.x, 0, data.z]}>
+    <group ref={group} position={[data.x, 0, data.z]}>
       <mesh geometry={geometry} position-y={height / 2 + 0.1} castShadow receiveShadow
         onClick={(e) => { e.stopPropagation(); onSelect(data); }}
         onPointerOver={(e) => { e.stopPropagation(); hover(true); }}

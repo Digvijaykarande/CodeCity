@@ -11,7 +11,7 @@ export function parseRepoUrl(input) {
   return { owner: match[1], repo: match[2] };
 }
 
-async function api(path, token, accept = "application/vnd.github+json") {
+export async function api(path, token, accept = "application/vnd.github+json") {
   const headers = { Accept: accept, ...(token && { Authorization: `Bearer ${token}` }) };
   const res = await fetch(`https://api.github.com${path}`, { headers });
   if (res.status === 401) throw new Error("GitHub rejected the token. Check it or clear the field.");
@@ -21,14 +21,14 @@ async function api(path, token, accept = "application/vnd.github+json") {
   return accept.includes("raw") ? res.text() : res.json();
 }
 
-export async function loadRepo(url, token) {
+export async function loadRepo(url, token, ref) {
   const { owner, repo } = parseRepoUrl(url);
-  const key = `${owner}/${repo}`.toLowerCase();
+  const key = `${owner}/${repo}${ref ? `@${ref}` : ""}`.toLowerCase();
   const cached = await readCache(key);
   if (cached) return { ...cached, note: `${cached.note} Loaded from cache.` };
 
   const info = await api(`/repos/${owner}/${repo}`, token);
-  const branch = info.default_branch;
+  const branch = ref || info.default_branch;
   const data = await api(`/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`, token);
 
   const all = data.tree.filter(
