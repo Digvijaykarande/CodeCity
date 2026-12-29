@@ -1,0 +1,68 @@
+import { useMemo, useState } from "react";
+import CityScene from "../features/city/components/CityScene.jsx";
+import FilePanel from "../features/explorer/FilePanel.jsx";
+import SearchBox from "../features/search/SearchBox.jsx";
+import RepoForm from "../features/github/RepoForm.jsx";
+import Dashboard from "../features/dashboard/Dashboard.jsx";
+import ViewPanel, { Legend } from "../shared/components/ViewPanel.jsx";
+import { Button } from "../shared/components/ui.jsx";
+import { buildCity } from "../features/city/layout/index.js";
+import { decorate } from "../features/analysis/metrics/index.js";
+import { sampleFiles } from "../data/sampleRepo.js";
+
+export default function App() {
+  const [files, setFiles] = useState(sampleFiles);
+  const [settings, setSettings] = useState({ metric: "loc", colorMode: "district", theme: "night", showAll: false, quality: true });
+  const [tab, setTab] = useState("View");
+  const [selectedPath, setSelectedPath] = useState(null);
+  const [focus, setFocus] = useState(null);
+  const [activity, setActivity] = useState(null);
+  const [hovered, setHovered] = useState(null);
+  const [welcome, setWelcome] = useState(true);
+  const set = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
+
+  const layout = useMemo(() => buildCity(files), [files]);
+  const buildings = useMemo(() => decorate(layout.buildings, settings.metric, settings.colorMode, activity), [layout, settings.metric, settings.colorMode, activity]);
+  const city = useMemo(() => ({ ...layout, buildings }), [layout, buildings]);
+  const selected = buildings.find((b) => b.path === selectedPath);
+  const flyTo = (b) => { setSelectedPath(b.path); setFocus({ ...b }); };
+
+  return (
+    <main className="flex h-full flex-col bg-slate-950 text-slate-100">
+      <header className="z-30 flex flex-wrap items-center gap-4 border-b border-white/10 px-4 py-2">
+        <h1 className="bg-linear-to-r from-sky-300 to-indigo-400 bg-clip-text text-2xl font-bold text-transparent">CodeCity</h1>
+        <RepoForm
+          onLoad={(next) => { setSelectedPath(null); setFocus(null); setActivity(null); setFiles(next); setWelcome(false); }}
+          onActivity={(next) => { setActivity(next); set("colorMode", "activity"); }}
+        />
+        <SearchBox buildings={buildings} onPick={flyTo} />
+      </header>
+      <div className="flex min-h-0 flex-1">
+        <nav className="w-64 shrink-0 overflow-auto border-r border-white/10 p-3 text-sm max-md:w-48">
+          <div className="mb-4 grid grid-cols-2 gap-1">
+            {["View", "Health"].map((name) => (
+              <Button key={name} variant={tab === name ? "primary" : "ghost"} onClick={() => setTab(name)}>{name}</Button>
+            ))}
+          </div>
+          {tab === "View" ? <ViewPanel settings={settings} set={set} /> : <Dashboard buildings={buildings} onPick={flyTo} />}
+        </nav>
+        <section className="relative min-w-0 flex-1">
+          <CityScene city={city} themeName={settings.theme} quality={settings.quality} showAll={settings.showAll} focus={focus} selected={selected}
+            onSelect={(b) => setSelectedPath(b?.path ?? null)} onHover={setHovered} />
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+            {hovered && <p className="rounded-lg bg-slate-950/85 px-3 py-1 text-sm break-all">{hovered.path} ({hovered.loc} lines)</p>}
+            <Legend mode={settings.colorMode} />
+          </div>
+          {welcome && (
+            <div className="absolute left-1/2 top-4 w-80 -translate-x-1/2 rounded-2xl border border-white/10 bg-slate-950/90 p-4 text-sm shadow-2xl">
+              <h2 className="mb-1 text-base font-semibold">Your code, as a city</h2>
+              <p className="mb-3 text-slate-300">This is sample data. Paste a public GitHub link above and press Build city, then click any building.</p>
+              <Button onClick={() => setWelcome(false)}>Explore the sample</Button>
+            </div>
+          )}
+        </section>
+        {selected && <FilePanel file={selected} onClose={() => setSelectedPath(null)} />}
+      </div>
+    </main>
+  );
+}
