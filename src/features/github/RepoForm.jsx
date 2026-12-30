@@ -4,7 +4,7 @@ import { loadRepo, loadActivity } from "./index.js";
 
 const field = "rounded-lg border border-white/15 bg-slate-900 px-3 py-1.5 focus:border-sky-400 outline-none";
 
-export default function RepoForm({ onLoad, onActivity }) {
+export default function RepoForm({ onLoad, onActivity, more }) {
   const [url, setUrl] = useState(() => new URLSearchParams(location.hash.slice(1)).get("repo") ?? "");
   const [token, setToken] = useState(""); // kept in memory only, never saved
   const [repo, setRepo] = useState(null);
@@ -47,11 +47,13 @@ export default function RepoForm({ onLoad, onActivity }) {
     });
 
   return (
-    <form onSubmit={submit} className="flex min-w-72 flex-1 flex-wrap items-center gap-2 text-sm">
-      <input className={`${field} min-w-40 flex-1`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Paste a GitHub repo link" aria-label="GitHub repository link" />
+    <form onSubmit={submit} className="flex w-full min-w-0 flex-wrap items-center gap-2 text-sm md:w-auto md:min-w-72 md:flex-1">
+      <input className={`${field} min-w-0 flex-1`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Paste a GitHub repo link" aria-label="GitHub repository link" />
       <Button disabled={busy || !url}>{busy ? "Working..." : "Build city"}</Button>
-      <input type="password" autoComplete="off" className={`${field} w-36`} value={token} onChange={(e) => setToken(e.target.value)} placeholder="Token (optional)" aria-label="GitHub token" />
+      <div className={`${more ? "flex" : "hidden"} w-full gap-2 md:flex md:w-auto`}>
+      <input type="password" autoComplete="off" className={`${field} min-w-0 flex-1 md:w-36 md:flex-none`} value={token} onChange={(e) => setToken(e.target.value)} placeholder="Token (optional)" aria-label="GitHub token" />
       <Button type="button" variant="ghost" disabled={busy || !repo} onClick={activity}>Show activity</Button>
+      </div>
       <p className="w-full text-xs text-slate-400" role="status">{status}</p>
     </form>
   );

@@ -17,7 +17,7 @@ export default function SearchBox({ buildings, onPick }) {
   }
 
   return (
-    <div className="relative z-30 w-64 text-sm">
+    <div className="relative z-30 w-full text-sm">
       <input
         className="w-full rounded border border-slate-500 bg-slate-900 text-slate-100 px-2 py-1"
         value={query}

@@ -33,7 +33,7 @@ export function Legend({ mode }) {
     compare: [["Added", "#3ddc84"], ["Changed", "#ffd23f"], ["Removed", "#ff4d4d"], ["Same", "#46536a"]],
   }[mode];
   return (
-    <div className="flex flex-wrap justify-center gap-3 rounded-full bg-slate-950/75 px-4 py-1.5 text-xs">
+    <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 rounded-2xl bg-slate-950/75 px-4 py-1.5 text-xs">
       {items.map(([label, color]) => (
         <span key={label} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />{label}</span>
       ))}
